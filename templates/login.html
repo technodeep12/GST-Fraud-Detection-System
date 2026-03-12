@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | GST FraudShield</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+
+  <div class="bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="brand">
+        <div class="logo">MCA</div>
+        <div class="title">
+          <h1>GST FraudShield</h1>
+          <p>Secure Login Panel</p>
+        </div>
+      </div>
+
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="/login" class="form">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Enter username" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter password" required>
+
+        <button type="submit">Login</button>
+
+        <div class="hint">
+          Demo: <b>admin</b> / <b>admin123</b>
+        </div>
+      </form>
+      <div class="hint">
+      New user? <a href="/register" style="color:#fff;">Register</a>
+    </div>
+    </div>
+
+    <div class="footer">
+      © 2026 MCA Project 
+    </div>
+  </div>
+
+</body>
+</html>

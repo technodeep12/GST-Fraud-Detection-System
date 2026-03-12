@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GST Fraud Detection System | AI Dashboard</title>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <!-- Particles.js -->
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  
+  <!-- CSS File -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!--Login -->
+  <a class="icon-btn" href="/logout">Logout</a>
+</head>
+<body>
+
+  <!-- ===== VIDEO BACKGROUND ===== -->
+  <div class="video-container">
+    <video autoplay muted loop playsinline class="bg-video">
+      <source src="{{ url_for('static', filename='bg-video.mp4') }}" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+  </div>
+
+  <!-- ===== PARTICLES ===== -->
+  <div id="particles-js"></div>
+
+  <!-- ===== TOAST NOTIFICATION (popup message) ===== -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ===== MAIN DASHBOARD ===== -->
+  <div class="dashboard">
+
+    <!-- ===== SIDEBAR (Left Menu) ===== -->
+    <aside class="sidebar">
+
+      <!-- Logo -->
+      <div class="sidebar-header">
+        <div class="logo-cube">
+          <div class="cube">
+            <div class="face front">GST</div>
+            <div class="face back">AI</div>
+            <div class="face right">₹</div>
+            <div class="face left">🛡️</div>
+            <div class="face top">✓</div>
+            <div class="face bottom">✗</div>
+          </div>
+        </div>
+        <div class="logo-text">
+          <span class="title">FRAUD<span class="highlight">SHIELD</span></span>
+          <span class="subtitle">AI Detection Engine</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+   <nav class="nav-menu">
+  <a href="/" class="nav-item active">
+    <i class="fas fa-crosshairs"></i>
+    <span>Analyze</span>
+  </a>
+  <a href="#" class="nav-item">
+    <i class="fas fa-database"></i>
+    <span>Database</span>
+  </a>
+  <a href="#" class="nav-item">
+    <i class="fas fa-chart-line"></i>
+    <span>Analytics</span>
+  </a>
+  <a href="#" class="nav-item">
+    <i class="fas fa-clock-rotate-left"></i>
+    <span>History</span>
+  </a>
+  
+  <!-- Settings with Logout inside -->
+<a href="/settings" class="nav-item">
+  <i class="fas fa-gear"></i>
+  <span>Settings</span>
+</a>
+</nav>
+
+      <!-- Sidebar Bottom -->
+      <div class="sidebar-footer">
+        <div class="online-status">
+          <span class="green-dot"></span>
+          <span>System Online</span>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ===== MAIN CONTENT (Right Side) ===== -->
+    <main class="main-content">
+
+      <!-- ===== TOP BAR ===== -->
+      <!-- TOP BAR (Logout removed) -->
+<header class="topbar">
+  <div class="search-box">
+    <i class="fas fa-search"></i>
+    <input type="text" placeholder="Search invoices, GSTIN...">
+  </div>
+
+  <div class="top-actions">
+    <button class="icon-btn" id="btnFillDemo">
+      <i class="fas fa-wand-magic-sparkles"></i> Demo
+    </button>
+    <button class="icon-btn" id="btnClear">
+      <i class="fas fa-eraser"></i> Clear
+    </button>
+
+    <div class="notification" id="notificationBtn">
+      <i class="fas fa-bell"></i>
+      <span class="badge">3</span>
+    </div>
+
+    <div class="user-avatar" id="userBtn">
+      <img src="https://api.dicebear.com/7.x/initials/svg?seed=MCA" alt="User">
+    </div>
+  </div>
+</header>
+
+      <!-- ===== STATS ROW ===== -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-file-invoice"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="totalScans">0</span>
+            <span class="stat-label">Total Scans</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="safeCount">0</span>
+            <span class="stat-label">Safe</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="warnCount">0</span>
+            <span class="stat-label">Warnings</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="fas fa-skull-crossbones"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="fraudCount">0</span>
+            <span class="stat-label">Fraud Detected</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MAIN GRID (Form + Result) ===== -->
+      <section class="content-grid">
+
+        <!-- LEFT CARD: Input Form -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-keyboard"></i>
+              <h2>Transaction Input</h2>
+            </div>
+            <div class="card-badge live">LIVE</div>
+          </div>
+
+          <form id="gstForm">
+
+            <div class="form-row">
+              <!-- Invoice Number -->
+              <div class="input-field">
+                <label><i class="fas fa-hashtag"></i> Invoice Number</label>
+                <input type="text" id="invoice" placeholder="INV-2026-001" autocomplete="off">
+              </div>
+              <!-- GSTIN -->
+              <div class="input-field">
+                <label><i class="fas fa-id-card"></i> GSTIN</label>
+                <input type="text" id="gstin" placeholder="27ABCDE1234F1Z5" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <!-- Amount -->
+              <div class="input-field">
+                <label><i class="fas fa-indian-rupee-sign"></i> Taxable Amount</label>
+                <input type="number" id="amount" placeholder="50000">
+              </div>
+              <!-- Tax -->
+              <div class="input-field">
+                <label><i class="fas fa-percent"></i> Declared Tax</label>
+                <input type="number" id="tax" placeholder="9000">
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="analyze-btn" id="btnAnalyze">
+              <div class="btn-bg"></div>
+              <div class="btn-content">
+                <i class="fas fa-crosshairs"></i>
+                <span id="btnText">ANALYZE TRANSACTION</span>
+              </div>
+              <div class="btn-loader">
+                <div class="loader-ring"></div>
+              </div>
+            </button>
+
+          </form>
+
+          <!-- Legend -->
+          <div class="legend">
+            <div class="legend-item"><span class="dot safe"></span> Safe</div>
+            <div class="legend-item"><span class="dot warning"></span> Warning</div>
+            <div class="legend-item"><span class="dot suspicious"></span> Suspicious</div>
+            <div class="legend-item"><span class="dot fraud"></span> Fraud</div>
+          </div>
+        </div>
+
+        <!-- RIGHT CARD: Result -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-shield-halved"></i>
+              <h2>Risk Analysis</h2>
+            </div>
+            <div class="card-badge processing" id="resultBadge">READY</div>
+          </div>
+
+          <!-- Result Box -->
+          <div id="resultBox" class="result-container">
+            <div class="empty-state">
+              <div class="radar-wrap">
+                <div class="radar-circle c1"></div>
+                <div class="radar-circle c2"></div>
+                <div class="radar-circle c3"></div>
+                <div class="radar-line"></div>
+              </div>
+              <h3>Awaiting Input</h3>
+              <p>Enter transaction details to begin analysis</p>
+            </div>
+          </div>
+
+          <!-- Check Status Items -->
+          <div class="checks-grid">
+            <div class="check-item">
+              <div class="check-icon"><i class="fas fa-fingerprint"></i></div>
+              <div>
+                <span class="check-title">GSTIN Validation</span>
+                <span class="check-status" id="gstinStatus">Pending</span>
+              </div>
+            </div>
+            <div class="check-item">
+              <div class="check-icon"><i class="fas fa-clone"></i></div>
+              <div>
+                <span class="check-title">Duplicate Check</span>
+                <span class="check-status" id="dupStatus">Pending</span>
+              </div>
+            </div>
+            <div class="check-item">
+              <div class="check-icon"><i class="fas fa-calculator"></i></div>
+              <div>
+                <span class="check-title">Tax Calculation</span>
+                <span class="check-status" id="taxStatus">Pending</span>
+              </div>
+            </div>
+            <div class="check-item">
+              <div class="check-icon"><i class="fas fa-brain"></i></div>
+              <div>
+                <span class="check-title">AI Analysis</span>
+                <span class="check-status" id="aiStatus">Pending</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <footer class="dash-footer">
+        <p>© 2026 GST FraudShield  </p>
+       
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+
+    // ==========================================
+    // 1. PARTICLES JS - Background particles
+    // ==========================================
+    particlesJS('particles-js', {
+      particles: {
+        number: { value: 60 },
+        color: { value: ["#00f3ff", "#00ff88", "#ff00ff"] },
+        opacity: { value: 0.4, random: true },
+        size: { value: 3, random: true },
+        line_linked: {
+          enable: true,
+          distance: 150,
+          color: "#00f3ff",
+          opacity: 0.15,
+          width: 1
+        },
+        move: { enable: true, speed: 1.5 }
+      },
+      interactivity: {
+        events: {
+          onhover: { enable: true, mode: "grab" },
+          onclick: { enable: true, mode: "push" }
+        }
+      }
+    });
+
+    // ==========================================
+    // 2. SIDEBAR NAVIGATION - Click pe active
+    // ==========================================
+    const navItems = document.querySelectorAll('.nav-item');
+
+    navItems.forEach(function(item) {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+
+        // Sab se active hatao
+        navItems.forEach(function(nav) {
+          nav.classList.remove('active');
+        });
+
+        // Is item ko active karo
+        this.classList.add('active');
+
+        // Toast dikhao
+        const pageName = this.getAttribute('data-page');
+        showToast('📌 ' + pageName + ' page selected');
+      });
+    });
+
+    // ==========================================
+    // 3. 3D CARD TILT - Mouse pe 3D effect
+    // ==========================================
+    const cards = document.querySelectorAll('.glass-card');
+
+    cards.forEach(function(card) {
+      card.addEventListener('mousemove', function(e) {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateX = (y - rect.height / 2) / 20;
+        const rotateY = (rect.width / 2 - x) / 20;
+        card.style.transform = 'perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) translateZ(5px)';
+      });
+      card.addEventListener('mouseleave', function() {
+        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+      });
+    });
+
+    // ==========================================
+    // 4. NOTIFICATION BUTTON
+    // ==========================================
+    const notifBtn = document.getElementById('notifBtn');
+    const notifCount = document.getElementById('notifCount');
+    let notifNumber = 3;
+
+    const notifMessages = [
+      '🔴 Fraud transaction detected!',
+      '🟡 Tax mismatch found in INV-1002',
+      '🟢 System scan completed successfully'
+    ];
+
+    notifBtn.addEventListener('click', function() {
+      if (notifNumber > 0) {
+        showToast(notifMessages[3 - notifNumber]);
+        notifNumber--;
+        notifCount.textContent = notifNumber;
+        if (notifNumber === 0) {
+          notifCount.style.display = 'none';
+        }
+      } else {
+        showToast('✅ No new notifications');
+      }
+    });
+
+    // ==========================================
+    // 5. USER AVATAR CLICK
+    // ==========================================
+    document.getElementById('userAvatar').addEventListener('click', function() {
+      showToast('👤 Logged in as: MCA Student | Admin');
+    });
+
+    // ==========================================
+    // 6. SEARCH BAR - Enter pe search
+    // ==========================================
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        const query = this.value.trim();
+        if (query) {
+          showToast('🔍 Searching for: "' + query + '"');
+          this.value = '';
+        }
+      }
+    });
+
+    // ==========================================
+    // 7. DEMO BUTTON
+    // ==========================================
+    document.getElementById('btnFillDemo').addEventListener('click', function() {
+      document.getElementById('invoice').value = 'INV-1001';
+      document.getElementById('gstin').value = '27ABCDE1234F1Z5';
+      document.getElementById('amount').value = '100000';
+      document.getElementById('tax').value = '5000';
+      showToast('✅ Demo data filled!');
+    });
+
+    // ==========================================
+    // 8. CLEAR BUTTON
+    // ==========================================
+    document.getElementById('btnClear').addEventListener('click', function() {
+      document.getElementById('invoice').value = '';
+      document.getElementById('gstin').value = '';
+      document.getElementById('amount').value = '';
+      document.getElementById('tax').value = '';
+      resetResult();
+      showToast('🧹 Form cleared!');
+    });
+
+    // ==========================================
+    // 9. RESET RESULT BOX
+    // ==========================================
+    function resetResult() {
+      document.getElementById('resultBadge').textContent = 'READY';
+      document.getElementById('resultBadge').className = 'card-badge processing';
+      document.getElementById('resultBox').innerHTML = 
+       
+      ['gstinStatus', 'dupStatus', 'taxStatus', 'aiStatus'].forEach(function(id) {
+        const el = document.getElementById(id);
+        el.textContent = 'Pending';
+        el.className = 'check-status';
+      });
+    }
+
+    // ==========================================
+    // 10. FORM SUBMIT - Main Analysis
+    // ==========================================
+    let totalScans = 0, safeCount = 0, warnCount = 0, fraudCount = 0;
+
+    document.getElementById('gstForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const invoice = document.getElementById('invoice').value.trim();
+      const gstin = document.getElementById('gstin').value.trim().toUpperCase();
+      const amount = document.getElementById('amount').value;
+      const tax = document.getElementById('tax').value;
+
+      // Validation
+      if (!invoice || !gstin || !amount || !tax) {
+        showToast('⚠️ Please fill all fields!');
+        return;
+      }
+
+      // Loading start
+      const btn = document.getElementById('btnAnalyze');
+      btn.classList.add('loading');
+      document.getElementById('resultBadge').textContent = 'SCANNING';
+      document.getElementById('resultBadge').className = 'card-badge scanning';
+
+      // Animate checks one by one
+      const checkIds = ['gstinStatus', 'dupStatus', 'taxStatus', 'aiStatus'];
+      for (let i = 0; i < checkIds.length; i++) {
+        await new Promise(r => setTimeout(r, 400));
+        const el = document.getElementById(checkIds[i]);
+        el.textContent = 'Checking...';
+        el.className = 'check-status checking';
+      }
+
+      // API Call
+      try {
+        const res = await fetch('/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            invoice_no: invoice,
+            gstin: gstin,
+            amount: Number(amount),
+            tax_amount: Number(tax)
+          })
+        });
+
+        const data = await res.json();
+
+        // Loading stop
+        btn.classList.remove('loading');
+
+        // Update counters
+        totalScans++;
+        if (data.status === 'SAFE') safeCount++;
+        else if (data.status === 'WARNING') warnCount++;
+        else fraudCount++;
+
+        document.getElementById('totalScans').textContent = totalScans;
+        document.getElementById('safeCount').textContent = safeCount;
+        document.getElementById('warnCount').textContent = warnCount;
+        document.getElementById('fraudCount').textContent = fraudCount;
+
+        // Update check statuses
+        const hasGSTIN = data.risks.some(r => r.includes('GSTIN'));
+        const hasDup = data.risks.some(r => r.includes('Duplicate'));
+        const hasTax = data.risks.some(r => r.includes('Tax'));
+
+        setCheckStatus('gstinStatus', hasGSTIN ? 'Failed' : 'Passed', hasGSTIN ? 'failed' : 'passed');
+        setCheckStatus('dupStatus', hasDup ? 'Failed' : 'Passed', hasDup ? 'failed' : 'passed');
+        setCheckStatus('taxStatus', hasTax ? 'Mismatch' : 'Matched', hasTax ? 'failed' : 'passed');
+        setCheckStatus('aiStatus', 'Complete', 'passed');
+
+        // Badge update
+        document.getElementById('resultBadge').textContent = data.status;
+        document.getElementById('resultBadge').className = 'card-badge ' + data.status.toLowerCase();
+
+        // Icons for status
+        const icons = {
+          safe: 'fa-check-circle',
+          warning: 'fa-exclamation-triangle',
+          suspicious: 'fa-exclamation-circle',
+          fraud: 'fa-skull-crossbones'
+        };
+        const statusClass = data.status.toLowerCase();
+        const icon = icons[statusClass] || 'fa-question-circle';
+
+        // Render result
+        document.getElementById('resultBox').innerHTML = `
+          <div class="result-display ${statusClass}">
+            <div class="result-top">
+              <div class="status-icon-big ${statusClass}">
+                <i class="fas ${icon}"></i>
+              </div>
+              <div>
+                <div class="status-small-label">STATUS</div>
+                <div class="status-big-value ${statusClass}">${data.status}</div>
+              </div>
+            </div>
+
+            <div class="result-data-grid">
+              <div class="data-box">
+                <span class="data-label">Invoice</span>
+                <span class="data-val">${invoice}</span>
+              </div>
+              <div class="data-box">
+                <span class="data-label">GSTIN</span>
+                <span class="data-val">${gstin}</span>
+              </div>
+              <div class="data-box">
+                <span class="data-label">Amount</span>
+                <span class="data-val">₹${Number(amount).toLocaleString()}</span>
+              </div>
+              <div class="data-box">
+                <span class="data-label">Declared Tax</span>
+                <span class="data-val">₹${Number(tax).toLocaleString()}</span>
+              </div>
+              <div class="data-box highlight">
+                <span class="data-label">Expected Tax (18%)</span>
+                <span class="data-val">₹${data.expected_tax.toLocaleString()}</span>
+              </div>
+            </div>
+
+            ${data.risks.length > 0 ? `
+              <div class="risks-box">
+                <h4><i class="fas fa-bug"></i> Risk Signals (${data.risks.length})</h4>
+                <ul>${data.risks.map(r => '<li>' + r + '</li>').join('')}</ul>
+              </div>
+            ` : `<div class="no-risk">✅ No risk signals found</div>`}
+          </div>
+        `;
+
+        showToast('Analysis complete: ' + data.status);
+
+      } catch (err) {
+        btn.classList.remove('loading');
+        document.getElementById('resultBox').innerHTML = `
+          <div class="error-box">
+            <i class="fas fa-server"></i>
+            <h3>Server Error</h3>
+            <p>Run: <code>python app.py</code></p>
+          </div>
+        `;
+        showToast('❌ Server not responding!');
+      }
+    });
+
+    // Helper: check status update
+    function setCheckStatus(id, text, cls) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'check-status ' + cls;
+    }
+
+    // ==========================================
+    // 11. TOAST NOTIFICATION
+    // ==========================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'toast show';
+      setTimeout(function() {
+        toast.className = 'toast hidden';
+      }, 3000);
+    }
+
+    <nav class="nav-menu">
+  <a href="#" class="nav-item active">
+    <i class="fas fa-crosshairs"></i>
+    <span>Analyze</span>
+  </a>
+  <a href="#" class="nav-item">
+    <i class="fas fa-database"></i>
+    <span>Database</span>
+  </a>
+  <a href="#" class="nav-item">
+    <i class="fas fa-chart-line"></i>
+    <span>Analytics</span>
+  </a>
+  <a href="#" class="nav-item">
+    <i class="fas fa-clock-rotate-left"></i>
+    <span>History</span>
+  </a>
+  
+  <!-- Settings with Logout -->
+<a href="/settings" class="nav-item">
+  <i class="fas fa-gear"></i>
+  <span>Settings</span>
+</a>
+</nav>
+
+// Settings submenu toggle
+const settingsToggle = document.getElementById('settingsToggle');
+const settingsMenu = document.getElementById('settingsMenu');
+
+if(settingsToggle && settingsMenu){
+  settingsToggle.addEventListener('click', (e) => {
+    e.preventDefault();
+    settingsMenu.classList.toggle('open');
+  });
+}
+
+  </script>
+</body>
+</html>

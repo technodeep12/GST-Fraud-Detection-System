@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register | GST FraudShield</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="brand">
+        <div class="logo">MCA</div>
+        <div class="title">
+          <h1>Create Account</h1>
+          <p>Register to access dashboard</p>
+        </div>
+      </div>
+
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="/register" class="form">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="e.g. mca_admin" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="min 6 characters" required>
+
+        <label>Confirm Password</label>
+        <input type="password" name="confirm" placeholder="repeat password" required>
+
+        <button type="submit">Register</button>
+
+        <div class="hint">
+          Already have an account? <a href="/login" style="color:#fff;">Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
